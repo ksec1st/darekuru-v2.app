@@ -30,7 +30,7 @@ function onClickIfExists(id, callback) {
 
 function setupEvents() {
   onClickIfExists("submit-button", submitAnswer);
-  onClickIfExists("admin-open-button", openAdminPanel);
+  onClickIfExists("admin-open-button", () => {window.location.href = "./admin.html";});
   onClickIfExists("admin-close-button", closeAdminPanel);
   onClickIfExists("admin-login-button", loginAdmin);
   onClickIfExists("add-date-button", () => openDateModal());
