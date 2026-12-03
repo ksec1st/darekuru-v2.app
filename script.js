@@ -1380,3 +1380,117 @@ function renderNextEventTicket() {
   set("ticket-status-label",left < 0 ? "締切後投票" : "締切まで");
   set("ticket-status",left < 0 ? "受付中" : left === 0 ? "本日" : `あと${left}日`);
 }
+
+
+/* ==================================================
+   チケット背景画像・月別自動切り替え
+   日本時間（Asia/Tokyo）対応
+================================================== */
+
+let currentTicketBackgroundMonth = "";
+
+function updateMonthlyTicketBackground() {
+
+  // 日本時間で現在の月を取得
+  const month = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Tokyo",
+    month: "2-digit"
+  }).format(new Date());
+
+  // 同じ月なら再読み込みしない
+  if (currentTicketBackgroundMonth === month) {
+    return;
+  }
+
+  currentTicketBackgroundMonth = month;
+
+  // 月別画像と予備画像
+  const imagePath = `./ticket-bg/${month}.jpg`;
+  const fallbackPath = "./ticket-bg.jpg";
+
+  // 画像が存在するか確認
+  const image = new Image();
+
+  image.onload = function () {
+
+    if (currentTicketBackgroundMonth !== month) {
+      return;
+    }
+
+    document.documentElement.style.setProperty(
+      "--ticket-bg-image",
+      `url("${imagePath}")`
+    );
+
+    console.log(
+      `チケット背景：${Number(month)}月`
+    );
+
+  };
+
+  // 月別画像が存在しない場合
+  image.onerror = function () {
+
+    if (currentTicketBackgroundMonth !== month) {
+      return;
+    }
+
+    document.documentElement.style.setProperty(
+      "--ticket-bg-image",
+      `url("${fallbackPath}")`
+    );
+
+    console.log(
+      "月別背景未登録：通常背景を使用"
+    );
+
+  };
+
+  image.src = imagePath;
+
+}
+
+
+/* ==================================================
+   月別背景の初期化
+================================================== */
+
+function initializeMonthlyTicketBackground() {
+
+  // ページ読み込み時
+  updateMonthlyTicketBackground();
+
+  // 1秒ごとに月の変更を確認
+  setInterval(
+    updateMonthlyTicketBackground,
+    1000
+  );
+
+  // 別のタブから戻った場合も確認
+  document.addEventListener(
+    "visibilitychange",
+    function () {
+
+      if (!document.hidden) {
+        updateMonthlyTicketBackground();
+      }
+
+    }
+  );
+
+}
+
+
+// 初期化
+if (document.readyState === "loading") {
+
+  document.addEventListener(
+    "DOMContentLoaded",
+    initializeMonthlyTicketBackground
+  );
+
+} else {
+
+  initializeMonthlyTicketBackground();
+
+}
