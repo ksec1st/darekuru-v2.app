@@ -1405,8 +1405,8 @@ function updateMonthlyTicketBackground() {
   currentTicketBackgroundMonth = month;
 
   // 月別画像と予備画像
-  const imagePath = `./ticket-bg/${month}.jpg`;
-  const fallbackPath = "./ticket-bg.jpg";
+  const imagePath = `./ticket-bg/${month}.png`;
+const fallbackPath = "./ticket-bg.png";
 
   // 画像が存在するか確認
   const image = new Image();
